@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Univers pour Débutants - Serveur Minecraft</title>
+    <style>
+        /* Importer une police de style Minecraft depuis Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        :root {
+            --minecraft-dirt: #5c3e21;
+            --minecraft-dirt-light: #734e29;
+            --minecraft-grass-top: #528c31;
+            --minecraft-grass-side: #407524;
+            --minecraft-stone: #6d6d6d;
+            --minecraft-stone-dark: #505050;
+            --text-color: #ffffff;
+            --highlight: #f39c12; 
+        }
+
+        body {
+            font-family: 'Press Start 2P', monospace, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #111111; 
+            color: var(--text-color);
+            line-height: 1.6;
+            
+            /* PROTECTION ANTI-COPIE */
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        h1, h2, h3 {
+            text-shadow: 2px 2px 0px #000;
+            text-align: center;
+        }
+
+        header {
+            background-color: var(--minecraft-grass-top);
+            border-bottom: 8px solid var(--minecraft-dirt);
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+
+        nav {
+            background-color: var(--minecraft-dirt-light);
+            padding: 10px;
+            text-align: center;
+            border-bottom: 4px solid #3e2a16;
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 5px 8px;
+            font-size: 0.45em;
+            padding: 8px 10px;
+            background-color: var(--minecraft-stone);
+            border: 2px solid #000;
+            box-shadow: inset -2px -2px 0px rgba(0,0,0,0.5), inset 2px 2px 0px rgba(255,255,255,0.3);
+            transition: transform 0.1s;
+            display: inline-block;
+        }
+
+        nav a:hover {
+            background-color: var(--minecraft-stone-dark);
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.7); 
+            border: 4px solid #000;
+            border-radius: 5px;
+        }
+
+        .play-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 2px solid var(--minecraft-dirt);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .ip-address {
+            font-size: 1.1em;
+            color: var(--highlight);
+            background-color: #000;
+            padding: 15px 20px;
+            display: inline-block;
+            border: 2px solid var(--highlight);
+            margin: 15px 0;
+            cursor: text;
+            -webkit-user-select: all;
+            user-select: all;
+        }
+
+        #minecraftCanvas {
+            border: 4px solid #000;
+            background-color: #000;
+            margin: 20px auto;
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* --- Boutique & Grilles --- */
+        .boutique-section {
+            margin-top: 50px;
+            padding: 25px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 4px solid #444;
+        }
+
+        .grid-custom {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .card-item {
+            background-color: var(--minecraft-stone-dark);
+            border: 4px solid #000;
+            padding: 20px 10px;
+            text-align: center;
+            box-shadow: inset -4px -4px 0px rgba(0,0,0,0.5), inset 4px 4px 0px rgba(255,255,255,0.1);
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .card-item:hover {
+            transform: translateY(-5px);
+            background-color: #5a5a5a;
+            border-color: var(--highlight);
+        }
+
+        .card-title {
+            font-size: 0.6em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #000;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- Éléments 3D --- */
+        .item-wrapper {
+            perspective: 1000px;
+            margin: 15px auto;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes float-spin {
+            0%   { transform: translateY(0px) rotateY(0deg); }
+            50%  { transform: translateY(-10px) rotateY(180deg); }
+            100% { transform: translateY(0px) rotateY(360deg); }
+        }
+
+        .item-3d-container {
+            position: relative;
+            transform-style: preserve-3d;
+            animation: float-spin 5s linear infinite;
+        }
+
+        .layer {
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 4px;
+            background: transparent;
+        }
+
+        .layer-1 { transform: translateZ(3px); }
+        .layer-2 { transform: translateZ(0px); filter: brightness(0.4); }
+        .layer-3 { transform: translateZ(-3px); }
+
+        .key-shadow {
+            box-shadow: 
+                12px 0px var(--b), 16px 0px var(--b), 20px 0px var(--b), 24px 0px var(--b),
+                8px 4px var(--b), 12px 4px var(--c), 16px 4px var(--c), 20px 4px var(--c), 24px 4px var(--l), 28px 4px var(--b),
+                4px 8px var(--b), 8px 8px var(--c), 24px 8px var(--c), 28px 8px var(--b),
+                4px 12px var(--b), 8px 12px var(--l), 24px 12px var(--c), 28px 12px var(--b),
+                4px 16px var(--b), 8px 16px var(--c), 24px 16px var(--c), 28px 16px var(--b),
+                8px 20px var(--b), 12px 20px var(--b), 16px 20px var(--c), 20px 20px var(--c), 24px 20px var(--b), 28px 20px var(--b),
+                12px 24px var(--b), 16px 24px var(--c), 20px 24px var(--l), 24px 24px var(--b),
+                12px 28px var(--b), 16px 28px var(--c), 20px 28px var(--c), 24px 28px var(--b),
+                12px 32px var(--b), 16px 32px var(--c), 20px 32px var(--c), 24px 32px var(--b), 28px 32px var(--b), 32px 32px var(--b),
+                12px 36px var(--b), 16px 36px var(--c), 20px 36px var(--c), 24px 36px var(--c), 28px 36px var(--l), 32px 36px var(--b),
+                12px 40px var(--b), 16px 40px var(--c), 20px 40px var(--c), 24px 40px var(--b), 28px 40px var(--b), 32px 40px var(--b),
+                12px 44px var(--b), 16px 44px var(--c), 20px 44px var(--c), 24px 44px var(--c), 28px 44px var(--l), 32px 44px var(--b),
+                12px 48px var(--b), 16px 48px var(--c), 20px 48px var(--c), 24px 48px var(--b), 28px 48px var(--b),
+                12px 52px var(--b), 16px 52px var(--b), 20px 52px var(--b), 24px 52px var(--b);
+        }
+
+        .pendant-shadow {
+            box-shadow:
+                12px 0px var(--b), 16px 0px var(--b),
+                8px 4px var(--b), 12px 4px #888, 16px 4px #888, 20px 4px var(--b),
+                4px 8px var(--b), 8px 8px #888, 20px 8px #888, 24px 8px var(--b),
+                4px 12px var(--b), 8px 12px var(--c), 12px 12px var(--c), 16px 12px var(--c), 20px 12px var(--c), 24px 12px var(--b),
+                0px 16px var(--b), 4px 16px var(--c), 8px 16px var(--l), 12px 16px var(--l), 16px 16px var(--c), 20px 16px var(--c), 24px 16px var(--b),
+                0px 20px var(--b), 4px 20px var(--c), 8px 20px var(--l), 12px 20px var(--l), 16px 20px var(--c), 20px 20px var(--c), 24px 20px var(--b),
+                4px 24px var(--b), 8px 24px var(--c), 12px 24px var(--c), 16px 24px var(--c), 20px 24px var(--c), 24px 24px var(--b),
+                8px 28px var(--b), 12px 28px var(--b), 16px 28px var(--b), 20px 28px var(--b);
+        }
+
+        /* --- Couleurs Items --- */
+        .color-normal { --b: #000; --c: #777777; --l: #aaaaaa; } 
+        .color-basic { --b: #000; --c: #00aa00; --l: #55ff55; }  
+        .color-rare { --b: #000; --c: #00aaaa; --l: #55ffff; }
+        .color-epique { --b: #000; --c: #aa00aa; --l: #ff55ff; }
+        .color-legendaire { --b: #000; --c: #ffaa00; --l: #ffff55; }
+        .color-mega { --b: #000; --c: #990000; --l: #ff5555; }
+        .color-pendant-key { --b: #000; --c: #008888; --l: #00ffff; }
+        
+        /* Pendentifs Specifiques */
+        .color-regen { --b: #000; --c: #ff0077; --l: #ff99cc; }
+        .color-force { --b: #000; --c: #cc0000; --l: #ff4444; }
+        .color-invisi { --b: #000; --c: #88ccff; --l: #ddf0ff; }
+        .color-celerite { --b: #000; --c: #ddbb00; --l: #ffffaa; }
+
+        .price-tag { color: var(--highlight); font-size: 0.6em; margin-bottom: 10px; font-weight: bold; }
+
+        .buy-btn {
+            background-color: var(--minecraft-grass-top);
+            color: white;
+            border: 2px solid #000;
+            padding: 8px 6px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.4em;
+            cursor: pointer;
+            box-shadow: inset -3px -3px 0px rgba(0,0,0,0.5), inset 3px 3px 0px rgba(255,255,255,0.4);
+        }
+
+        /* --- Effets Spéciaux --- */
+        @keyframes mega-pulse {
+            0% { box-shadow: 0 0 10px #ff0000; }
+            50% { box-shadow: 0 0 20px #ff0000, inset 0 0 10px #ff0000; }
+            100% { box-shadow: 0 0 10px #ff0000; }
+        }
+        .crate-mega-border { animation: mega-pulse 1.5s infinite ease-in-out; border-color: #ff0000 !important; }
+
+        @keyframes rainbow-border {
+            0% { border-color: #ff0000; } 20% { border-color: #ffff00; } 40% { border-color: #00ff00; } 
+            60% { border-color: #00ffff; } 80% { border-color: #ff00ff; } 100% { border-color: #ff0000; }
+        }
+        @keyframes giga-pulse {
+            0% { box-shadow: 0 0 10px #00ffff; }
+            50% { box-shadow: 0 0 30px #0055ff, inset 0 0 10px #00ffff; }
+            100% { box-shadow: 0 0 10px #00ffff; }
+        }
+        .rank-giga { animation: rainbow-border 3s linear infinite, giga-pulse 2s ease-in-out infinite; border-width: 5px !important; }
+
+        @keyframes sgod-glow {
+            0% { box-shadow: 0 0 20px #ff0000; }
+            50% { box-shadow: 0 0 40px #00ffff; }
+            100% { box-shadow: 0 0 20px #ff0000; }
+        }
+        .rank-sgod { animation: rainbow-border 1.5s linear infinite, sgod-glow 2s linear infinite; border-width: 6px !important; background-color: #000 !important; }
+
+        /* --- MODAL SYSTEM --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background-color: #222;
+            border: 8px solid #000;
+            width: 90%;
+            max-width: 550px;
+            padding: 35px;
+            position: relative;
+        }
+
+        .modal-header { font-size: 1em; margin-bottom: 25px; color: var(--highlight); text-align: center; }
+        .modal-body { font-size: 0.55em; color: #eee; line-height: 1.8; text-align: left; }
+        .modal-close {
+            position: absolute;
+            top: -25px; right: -25px;
+            background-color: #ff5555;
+            color: #fff;
+            border: 4px solid #000;
+            width: 45px; height: 45px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer;
+        }
+
+        /* --- NOTIFICATION --- */
+        #notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            border: 4px solid #000;
+            padding: 15px 25px;
+            z-index: 3000;
+            display: none;
+            color: #55ff55;
+            font-size: 0.55em;
+        }
+
+        footer {
+            background-color: #111;
+            color: #777;
+            text-align: center;
+            padding: 30px;
+            font-size: 0.5em;
+            margin-top: 50px;
+        }
+
+    </style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;">
+
+    <header>
+        <h1>UNIVERS POUR DÉBUTANTS</h1>
+        <p style="font-size:0.5em; margin-top:10px;">L'aventure Minecraft Ultime !</p>
+    </header>
+
+    <nav>
+        <a href="#accueil">ACCUEIL</a>
+        <a href="#events">ÉVÉNEMENTS</a>
+        <a href="#rangs">RANGS</a>
+        <a href="#boutique">CLÉS</a>
+        <a href="#pendentifs">PENDENTIFS</a>
+    </nav>
+
+    <div class="container" id="accueil">
+        <section class="play-section">
+            <h2>REJOINS L'AVENTURE !</h2>
+            <div class="ip-address" id="server-ip">play.univers-debutants.fr</div>
+            <br>
+            <button class="buy-btn" onclick="copyIP()" style="margin-top:10px; padding:15px 20px; font-size:0.6em;">COPIER L'IP</button>
+            <canvas id="minecraftCanvas" width="600" height="250"></canvas>
+        </section>
+
+        <!-- Section Événements -->
+        <div class="card boutique-section" id="events" style="border-color: #ff55ff;">
+            <h3>📅 Calendrier des Événements 📅</h3>
+            <div class="grid-custom">
+                <div class="card-item" style="border-color: #ff88aa;" onclick="openEvent('Valentine')">
+                    <div class="card-title" style="color:#ff88aa;">ST-VALENTIN</div>
+                    <div style="font-size: 2.2em; margin: 10px 0;">💖</div>
+                </div>
+                <div class="card-item" style="border-color: #55ff55;" onclick="openEvent('April')">
+                    <div class="card-title" style="color:#55ff55;">1ER AVRIL</div>
+                    <div style="font-size: 2.2em; margin: 10px 0;">🐟</div>
+                </div>
+                <div class="card-item" style="border-color: #ffff55;" onclick="openEvent('Easter')">
+                    <div class="card-title" style="color:#ffff55;">PÂQUES</div>
+                    <div style="font-size: 2.2em; margin: 10px 0;">🐰</div>
+                </div>
+                <div class="card-item" style="border-color: #ffcc00;" onclick="openEvent('Anniversaire')">
+                    <div class="card-title" style="color:#ffcc00;">ANNIVERSAIRE</div>
+                    <div style="font-size: 2.2em; margin: 10px 0;">🎂</div>
+                </div>
+                <div class="card-item" style="border-color: #ff8800;" onclick="openEvent('Halloween')">
+                    <div class="card-title" style="color:#ff8800;">HALLOWEEN</div>
+                    <div style="font-size: 2.2em; margin: 10px 0;">🎃</div>
+                </div>
+                <div class="card-item" style="border-color: #ff5555;" onclick="openEvent('Christmas')">
+                    <div class="card-title" style="color:#ff5555;">NOËL</div>
+                    <div style="font-size: 2.2em; margin: 10px 0;">🎄</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Grades -->
+        <div class="card boutique-section" id="rangs" style="border-color: #ffff55;">
+            <h3>⭐ Grades du Serveur ⭐</h3>
+            <div class="grid-custom">
+                <div class="card-item" style="border-color: #8c5a35;" onclick="openInfo('r_noble')">
+                    <div class="card-title" style="color: #c4a484;">[NOBLE]</div>
+                    <div class="price-tag">1.00€</div>
+                </div>
+                <div class="card-item" style="border-color: #55ff55;" onclick="openInfo('r_vip')">
+                    <div class="card-title" style="color: #55ff55;">[VIP]</div>
+                    <div class="price-tag">3.00€</div>
+                </div>
+                <div class="card-item" style="border-color: #ffaa00;" onclick="openInfo('r_legende')">
+                    <div class="card-title" style="color: #ffaa00;">[LÉGENDE]</div>
+                    <div class="price-tag">15.00€</div>
+                </div>
+                <div class="card-item" style="border-color: #ff5555;" onclick="openInfo('r_mega')">
+                    <div class="card-title" style="color: #ff5555;">[MEGA]</div>
+                    <div class="price-tag">25.00€</div>
+                </div>
+                <div class="card-item rank-giga" onclick="openInfo('r_giga')">
+                    <div class="card-title" style="color:#00ffff;">[GIGA]</div>
+                    <div class="price-tag">50.00€</div>
+                </div>
+                <div class="card-item rank-sgod" onclick="openInfo('r_god')">
+                    <div class="card-title" style="color:#fff;">[GOD]</div>
+                    <div class="price-tag" style="color:#ffff55;">99.99€/VIE</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Boutique Clés -->
+        <div class="card boutique-section" id="boutique" style="border-color: #f39c12;">
+            <h3>🔑 Boutique - Clés Mystères 🔑</h3>
+            <div class="grid-custom">
+                <div class="card-item" onclick="openInfo('c_normal')">
+                    <div class="card-title" style="color:#aaa;">CLÉ NORMALE</div>
+                    <div class="item-wrapper">
+                        <div class="item-3d-container" style="width:36px; height:56px;">
+                            <div class="layer layer-1 key-shadow color-normal"></div>
+                            <div class="layer layer-2 key-shadow color-normal"></div>
+                            <div class="layer layer-3 key-shadow color-normal"></div>
+                        </div>
+                    </div>
+                    <div class="price-tag">1.99€</div>
+                </div>
+                <div class="card-item" style="border-color:#00ff00;" onclick="openInfo('c_basic')">
+                    <div class="card-title" style="color:#55ff55;">CLÉ BASIC</div>
+                    <div class="item-wrapper">
+                        <div class="item-3d-container" style="width:36px; height:56px;">
+                            <div class="layer layer-1 key-shadow color-basic"></div>
+                            <div class="layer layer-2 key-shadow color-basic"></div>
+                            <div class="layer layer-3 key-shadow color-basic"></div>
+                        </div>
+                    </div>
+                    <div class="price-tag">2.50€</div>
+                </div>
+                <div class="card-item" style="border-color:#ffaa00;" onclick="openInfo('c_legendaire')">
+                    <div class="card-title" style="color:#ffaa00;">CLÉ LÉGENDAIRE</div>
+                    <div class="item-wrapper">
+                        <div class="item-3d-container" style="width:36px; height:56px;">
+                            <div class="layer layer-1 key-shadow color-legendaire"></div>
+                            <div class="layer layer-2 key-shadow color-legendaire"></div>
+                            <div class="layer layer-3 key-shadow color-legendaire"></div>
+                        </div>
+                    </div>
+                    <div class="price-tag">19.99€</div>
+                </div>
+                <div class="card-item crate-mega-border" onclick="openInfo('c_mega')">
+                    <div class="card-title" style="color:#ff5555;">CLÉ MEGA</div>
+                    <div class="item-wrapper">
+                        <div class="item-3d-container" style="width:36px; height:56px;">
+                            <div class="layer layer-1 key-shadow color-mega"></div>
+                            <div class="layer layer-2 key-shadow color-mega"></div>
+                            <div class="layer layer-3 key-shadow color-mega"></div>
+                        </div>
+                    </div>
+                    <div class="price-tag">49.99€</div>
+                </div>
+                <div class="card-item" style="border-color:#00ffff;" onclick="openInfo('c_pendant')">
+                    <div class="card-title" style="color:#00ffff;">CLÉ PENDENTIF</div>
+                    <div class="item-wrapper">
+                        <div class="item-3d-container" style="width:36px; height:56px;">
+                            <div class="layer layer-1 key-shadow color-pendant-key"></div>
+                            <div class="layer layer-2 key-shadow color-pendant-key"></div>
+                            <div class="layer layer-3 key-shadow color-pendant-key"></div>
+                        </div>
+                    </div>
+                    <div class="price-tag">15.00€</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Pendentifs Magiques -->
+        <div class="card boutique-section" id="pendentifs" style="border-color: #00ffff;">
+            <h3>✨ Boutique - Pendentifs Magiques ✨</h3>
+            <p style="text-align: center; font-size: 0.45em; color: #aaa; margin-bottom: 20px;">
+                Objets légendaires : Gardez-les dans votre inventaire pour activer leurs pouvoirs !
+            </p>
+            <div class="grid-custom">
+                <!-- Vitesse -->
+                <div class="card-item" style="border-color: #55ffff;" onclick="openInfo('p_vitesse')">
+                    <div class="card-title" style="color:#55ffff;">PENDENTIF VITESSE</div>
+                    <div class="item-wrapper">
+                        <div class="item-3d-container" style="width:28px; height:32px;">
+                            <div class="layer layer-1 pendant-shadow color-rare"></div>
+                            <div class="layer layer-2 pendant-shadow color-rare"></div>
+                            <div class="layer layer-3 pendant-shadow color-rare"></div>
+                        </div>
+                    </div>
+                    <div class="price-tag">7.99€</div>
+                </div>
+                <!-- Vie -->
+                <div class="card-item" style="border-color: #ff5555;" onclick="openInfo('p_vie')">
+                    <div class="card-title" style="color:#ff5555;">AMULETTE DE VIE</div>
+                    <div class="item-wrapper">
+                        <div class="item-3d-container" style="width:28px; height:32px;">
+                            <div class="layer layer-1 pendant-shadow color-mega"></div>
+                            <div class="layer layer-2 pendant-shadow color-mega"></div>
+                            <div class="layer layer-3 pendant-shadow color-mega"></div>
+                        </div>
+                    </div>
+                    <div class="price-tag">12.99€</div>
+                </div>
+                <!-- Force -->
+                <div class="card-item" style="border-color: #ff4444;" onclick="openInfo('p_force')">
+                    <div class="card-title" style="color:#ff4444;">RELIQUE DE FORCE</div>
+                    <div class="item-wrapper">
+                        <div class="item-3d-container" style="width:28px; height:32px;">
+                            <div class="layer layer-1 pendant-shadow color-force"></div>
+                            <div class="layer layer-2 pendant-shadow color-force"></div>
+                            <div class="layer layer-3 pendant-shadow color-force"></div>
+                        </div>
+                    </div>
+                    <div class="price-tag">19.99€</div>
+                </div>
+                <!-- Régénération -->
+                <div class="card-item" style="border-color: #ff0077;" onclick="openInfo('p_regen')">
+                    <div class="card-title" style="color:#ff0077;">A. RÉGÉNÉRATION</div>
+                    <div class="item-wrapper">
+                        <div class="item-3d-container" style="width:28px; height:32px;">
+                            <div class="layer layer-1 pendant-shadow color-regen"></div>
+                            <div class="layer layer-2 pendant-shadow color-regen"></div>
+                            <div class="layer layer-3 pendant-shadow color-regen"></div>
+                        </div>
+                    </div>
+                    <div class="price-tag">24.99€</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="eventModal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeInfo()">X</div>
+            <div class="modal-header" id="modalTitle">Info</div>
+            <div class="modal-body" id="modalBody">Description...</div>
+            <button class="buy-btn" style="width: 100%; margin-top: 20px;" onclick="closeInfo()">FERMER</button>
+        </div>
+    </div>
+
+    <div id="notification">Message</div>
+
+    <footer>
+        <p>Univers pour Débutants © 2026 - Mojang AB n'est pas affilié.</p>
+    </footer>
+
+    <script>
+        function showNotify(text) {
+            const notif = document.getElementById('notification');
+            notif.innerText = text;
+            notif.style.display = 'block';
+            setTimeout(() => { notif.style.display = 'none'; }, 3000);
+        }
+
+        const dataInfo = {
+            /* GRADES */
+            'r_noble': { title: '🏰 GRADE [NOBLE] 🏰', body: "Idéal pour débuter !<br><br>• Préfixe Gris.<br>• Accès à /hat.<br>• Kit Noble (Bois/Pierre).<br>• 1 Home." },
+            'r_vip': { title: '🟢 GRADE [VIP] 🟢', body: "Le premier grade premium !<br><br>• Préfixe Vert.<br>• Accès à /feed.<br>• Kit VIP (Fer).<br>• 3 Homes." },
+            'r_legende': { title: '✨ GRADE [LÉGENDE] ✨', body: "Devenez une icône !<br><br>• Préfixe Doré.<br>• Accès à /fly.<br>• Kit Légende (Or enchanté).<br>• 10 Homes." },
+            'r_mega': { title: '🔴 GRADE [MEGA] 🔴', body: "Une puissance colossale !<br><br>• Préfixe Rouge.<br>• Accès à /god.<br>• Kit Mega (Diamant P4).<br>• 20 Homes." },
+            'r_giga': { title: '💎 GRADE [GIGA] 💎', body: "Le prestige absolu !<br><br>• Pseudo animé.<br>• Accès Admin basique.<br>• Kit GIGA (Netherite Max).<br>• Homes illimités." },
+            'r_god': { title: '⚡ GRADE [GOD] ⚡', body: "La divinité suprême !<br><br>• Cycle arc-en-ciel permanent.<br>• Toutes les commandes monde.<br>• 1 Clé MEGA gratuite / 24h.<br>• Grade définitif à VIE !" },
+
+            /* CLÉS */
+            'c_normal': { title: '📦 CLÉ NORMALE (Gris) 📦', body: "Contenu : Blocs de terre, pierre, charbon et pommes." },
+            'c_basic': { title: '🟢 CLÉ BASIC (Vert) 🟢', body: "Plus forte que la Normale ! Contenu : Équipement Fer complet, Lingots d'Or, Pain." },
+            'c_legendaire': { title: '👑 CLÉ LÉGENDAIRE (Or) 👑', body: "Stuff Netherite Max, Items Divins, et récompenses légendaires garanties." },
+            'c_mega': { title: '🔥 CLÉ MEGA (Rouge) 🔥', body: "Le trésor ultime : Stuff Netherite Max et pendentifs rares." },
+            'c_pendant': { title: '💎 CLÉ PENDENTIF (Cyan) 💎', body: "Garantit à 100% l'obtention d'un pendentif aléatoire parmi toute la collection." },
+
+            /* PENDENTIFS */
+            'p_vitesse': { title: '⚡ PENDENTIF VITESSE ⚡', body: "Bonus permanent : Vitesse de marche et de sprint +20% (Speed II)." },
+            'p_vie': { title: '❤️ AMULETTE DE VIE ❤️', body: "Bonus permanent : Ajoute 2 cœurs rouges permanents (4 PV)." },
+            'p_force': { title: '⚔️ RELIQUE DE FORCE ⚔️', body: "Bonus permanent : Augmente vos dégâts d'attaque de +25%." },
+            'p_regen': { title: '💖 AMULETTE DE RÉGÉNÉRATION 💖', body: "Bonus permanent : Régénère vos cœurs automatiquement à vitesse accrue." },
+
+            /* EVENTS */
+            'Valentine': { title: '💖 ST-VALENTIN 💖', body: "Février : Mariages gratuits au spawn et chasse aux cœurs magiques." },
+            'April': { title: '🐟 POISSON D\'AVRIL 🐟', body: "1er Avril : Le serveur devient fou ! Creepers confettis et gags absurdes." },
+            'Easter': { title: '🐰 PÂQUES 🐰', body: "Avril : Chasse aux œufs géante au spawn ! Récupérez des œufs contre des clés." },
+            'Christmas': { title: '🎄 NOËL 🎄', body: "Décembre : Magie des fêtes ! Calendrier de l'Avent et batailles de neige." },
+            'Anniversaire': { title: '🎂 ANNIVERSAIRE 🎂', body: "9 Août : Fête de la création ! Gâteau géant au spawn, Drop Party et cadeaux." },
+            'Halloween': { title: '🎃 HALLOWEEN 🎃', body: "Octobre : Chasse aux fantômes et kits effrayants." }
+        };
+
+        function openInfo(id) {
+            const info = dataInfo[id];
+            if(!info) return;
+            document.getElementById('modalTitle').innerText = info.title;
+            document.getElementById('modalBody').innerHTML = info.body;
+            document.getElementById('eventModal').style.display = 'flex';
+        }
+
+        function openEvent(name) { openInfo(name); }
+        function closeInfo() { document.getElementById('eventModal').style.display = 'none'; }
+
+        function copyIP() {
+            const ip = document.getElementById("server-ip").innerText;
+            const el = document.createElement('textarea');
+            el.value = ip; document.body.appendChild(el); el.select();
+            document.execCommand('copy'); document.body.removeChild(el);
+            showNotify("IP COPIÉE !");
+        }
+
+        const canvas = document.getElementById('minecraftCanvas');
+        const ctx = canvas.getContext('2d');
+        let frame = 0;
+        function draw() {
+            frame++;
+            ctx.fillStyle = '#000'; ctx.fillRect(0,0,600,250);
+            ctx.fillStyle = '#dcb897'; ctx.fillRect(280, 50, 40, 40);
+            ctx.fillStyle = '#00aaaa'; ctx.fillRect(280, 90, 40, 60);
+            let angle = Math.sin(frame * 0.15) * 45;
+            ctx.save();
+            ctx.translate(320, 100); ctx.rotate(angle * Math.PI / 180);
+            ctx.fillStyle = '#8b4513'; ctx.fillRect(0, 0, 10, 40);
+            ctx.fillStyle = '#aaaaaa'; ctx.fillRect(-15, 0, 40, 10);
+            ctx.restore();
+            ctx.fillStyle = frame % 30 < 15 ? '#00ffff' : '#ffffff';
+            ctx.fillRect(400, 130, 20, 20);
+            requestAnimationFrame(draw);
+        }
+        window.onload = draw;
+        window.onclick = function(e) { if (e.target == document.getElementById('eventModal')) closeInfo(); }
+    </script>
+</body>
+</html>
